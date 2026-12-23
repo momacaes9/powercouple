@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180">
+  <!-- original split heart: two halves that lock together, a bolt for the energy between them -->
+  <defs><clipPath id="L"><rect x="0" y="0" width="100" height="180"/></clipPath><clipPath id="R"><rect x="100" y="0" width="100" height="180"/></clipPath></defs>
+  <path id="h" d="M100 172 C40 128 6 96 6 56 C6 26 30 6 58 6 C76 6 92 16 100 32 C108 16 124 6 142 6 C170 6 194 26 194 56 C194 96 160 128 100 172Z"/>
+  <use href="#h" fill="#2FA4E7" clip-path="url(#L)"/>
+  <use href="#h" fill="#EC4D93" clip-path="url(#R)"/>
+  <path d="M112 40 L84 96 H104 L92 142 L128 78 H106 L120 40Z" fill="#000" stroke="#000" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M112 40 L84 96 H104 L92 142 L128 78 H106 L120 40Z" fill="#fff"/>
+</svg>

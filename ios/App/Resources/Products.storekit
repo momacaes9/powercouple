@@ -1,0 +1,15 @@
+{
+  "identifier" : "LOCKIN01", "nonRenewingSubscriptions" : [], "products" : [],
+  "settings" : { "_failTransactionsEnabled" : false },
+  "subscriptionGroups" : [ {
+    "id" : "LOCKINPRO", "localizations" : [], "name" : "PowerCouple Pro",
+    "subscriptions" : [ {
+      "adHocOffers" : [], "codeOffers" : [ { "displayPrice" : "0", "eligibility" : [ "new", "existing", "expired" ], "internalID" : "MONICA01",
+        "isStackable" : false, "paymentMode" : "free", "referenceName" : "MONICA", "subscriptionPeriod" : "P1M" } ],
+      "displayPrice" : "19.99", "familyShareable" : false, "groupNumber" : 1, "internalID" : "LOCKINPROM",
+      "introductoryOffer" : null, "localizations" : [ { "description" : "Personalized plan, predictions, bigger crews", "displayName" : "PowerCouple Pro", "locale" : "en_US" } ],
+      "productID" : "app.powercouple.pro.monthly", "recurringSubscriptionPeriod" : "P1M", "referenceName" : "Pro Monthly", "subscriptionGroupID" : "LOCKINPRO", "type" : "RecurringSubscription"
+    } ]
+  } ],
+  "version" : { "major" : 3, "minor" : 0 }
+}
