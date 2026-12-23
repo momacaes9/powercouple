@@ -1,6 +1,6 @@
 # 💙🩷 PowerCouple
 
-**Lock in together.** Your workouts and your person's, side by side: streaks, weekly distance, challenges and quick nudges. All black, built in SwiftUI.
+**Lock in & love it.** Your workouts and your person's, side by side: streaks, weekly distance, challenges and quick nudges. All black, built in SwiftUI.
 
 - **Data:** Strava, Garmin and Apple Watch, read from Apple Health. No Strava API key needed.
 - **Any couple, any crew:** partners of any gender, friends, groups, polycules, or solo.

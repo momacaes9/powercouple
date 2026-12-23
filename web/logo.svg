@@ -1,18 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="140 90 744 810">
-  <!-- PowerCouple: two flexing arms that make one heart. Original vector, flat, readable at small sizes. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="140 130 744 790">
+  <!-- PowerCouple: back to back, each flexes outward (ᕦ ᕤ); the two arms draw one heart, blue → purple → pink. -->
   <defs>
-    <path id="arm" d="M512 880 C432 805 330 708 246 608 C178 528 150 452 168 392 C186 330 236 284 290 250 C318 232 338 206 348 178
-      C352 132 392 104 440 110 C490 116 512 160 498 204 C488 236 458 254 428 250 C390 276 346 314 316 352
-      C350 300 420 292 466 330 C496 356 510 396 512 440 Z"/>
-    <g id="cuts" fill="none" stroke="#000" stroke-linecap="round">
-      <path d="M416 186 C432 176 452 176 466 186" stroke-width="14"/>
-      <path d="M232 440 C262 470 300 482 342 478" stroke-width="14"/>
-      <path d="M360 540 C410 560 462 566 512 556" stroke-width="16"/>
-      <path d="M452 626 H500 M448 700 H500 M452 774 H500" stroke-width="18"/>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="874" y2="0">
+      <stop offset="0" stop-color="#2FA4E7"/><stop offset=".38" stop-color="#5B7BEA"/><stop offset=".5" stop-color="#8E5BE0"/>
+      <stop offset=".62" stop-color="#C451B8"/><stop offset="1" stop-color="#EC4D93"/>
+    </linearGradient>
+    <path id="arm" d="M512 900 C404 806 268 690 206 570 C176 512 166 468 180 432 C170 370 166 296 186 236
+      C198 186 244 152 292 164 C340 176 356 226 338 266 C322 296 304 332 296 372
+      C322 262 444 250 486 336 C500 366 508 392 512 410 Z"/>
+    <g id="lines" fill="none" stroke="#000" stroke-linecap="round">
+      <path d="M244 200 C262 188 286 190 300 204" stroke-width="12"/>
+      <path d="M262 452 C286 432 300 404 302 376" stroke-width="12"/>
+      <path d="M452 560 H500 M456 640 H500 M460 720 H500" stroke-width="18"/>
     </g>
+    <mask id="m"><use href="#arm" fill="#fff"/><use href="#arm" fill="#fff" transform="translate(1024 0) scale(-1 1)"/></mask>
   </defs>
-  <use href="#arm" fill="#2FA4E7"/>
-  <use href="#arm" fill="#EC4D93" transform="translate(1024 0) scale(-1 1)"/>
-  <use href="#cuts"/><use href="#cuts" transform="translate(1024 0) scale(-1 1)"/>
-  <path d="M512 430 V890" stroke="#000" stroke-width="14"/>
+  <rect width="1024" height="1024" fill="url(#g)" mask="url(#m)"/>
+  <path d="M512 410 V900" stroke="#000" stroke-width="6" opacity=".5"/>
+  <use href="#lines"/><use href="#lines" transform="translate(1024 0) scale(-1 1)"/>
 </svg>
