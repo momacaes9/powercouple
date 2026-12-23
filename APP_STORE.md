@@ -60,3 +60,13 @@ No CloudKit Console (icloud.developer.apple.com), no container `iCloud.app.power
 - Rode o app uma vez em Development: os tipos `Member`, `Message` e `Entry` são criados sozinhos.
 - Em **Indexes**, marque `challenge` como Queryable e `progress` como Sortable no tipo `Entry`.
 - Clique em **Deploy Schema Changes to Production** antes de enviar pra revisão.
+
+## Versão web (Vercel)
+1. Na Vercel, abra o projeto **powercouple** → **Storage → Create Database → Blob** → **Private** → **Connect**. É onde os grupos ficam salvos.
+2. Clique em **Redeploy**. O app web fica em `https://SEU-PROJETO.vercel.app/app`.
+3. **Stripe**, só para a web e opcional:
+   - crie um produto de US$19.99 mensal e copie o **Price ID**;
+   - em **Developers → Webhooks**, adicione `https://SEU-PROJETO.vercel.app/api/stripe-webhook` com os eventos `checkout.session.completed`, `customer.subscription.updated` e `customer.subscription.deleted`;
+   - na Vercel → Settings → Environment Variables, coloque `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` e `STRIPE_WEBHOOK_SECRET`;
+   - em **Products → Coupons**, crie um cupom 100% e um **Promotion code** `MONICA`.
+4. ⚠️ No app de iPhone, **não** coloque link nem botão pro checkout da web, porque a Apple rejeita (regra 3.1.1). Cada um paga onde usa.

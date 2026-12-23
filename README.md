@@ -12,7 +12,8 @@
 | Folder | What |
 |---|---|
 | `ios/` | SwiftUI app, widget extension, `PowerCoupleCore` with tests |
-| `web/` | Landing page and the Privacy Policy and Terms (US + Brazil), deployed on Vercel |
+| `web/` | Landing page, **web app** (`/app`) and Privacy Policy/Terms (US + Brazil) |
+| `api/` | Vercel functions: crews, invites, messages (private Blob store), Stripe Pro for the web |
 
 ## Run
 ```bash
@@ -21,3 +22,8 @@ cd ios && xcodegen && open PowerCouple.xcodeproj   # ▶︎ on an iPhone simulat
 swift test                                         # tests for the math, plan, age gate and chat filter
 ```
 How to publish: [APP_STORE.md](APP_STORE.md) (PT).
+
+## Web app (`/app`)
+Same idea as the iPhone app, in any browser. You sync from Strava with a one-click bookmark or by pasting your training page (the same connection as the Strava auto-report dashboard). You invite your person with a private link and see each other's streaks, chat, and race the challenges.
+
+On Vercel: **Storage → Create → Blob** (private), connected to this project. For Pro on the web, set `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` and `STRIPE_WEBHOOK_SECRET`, and create the promotion code `MONICA` in Stripe.
