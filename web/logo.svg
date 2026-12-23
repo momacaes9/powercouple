@@ -1,21 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="140 130 744 790">
-  <!-- PowerCouple: back to back, each flexes outward (ᕦ ᕤ); the two arms draw one heart, blue → purple → pink. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="130 100 764 850">
+  <!-- PowerCouple: two 💪-style arms, back to back, making one heart. Light face + darker underside like a sticker. -->
   <defs>
-    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="874" y2="0">
-      <stop offset="0" stop-color="#2FA4E7"/><stop offset=".38" stop-color="#5B7BEA"/><stop offset=".5" stop-color="#8E5BE0"/>
-      <stop offset=".62" stop-color="#C451B8"/><stop offset="1" stop-color="#EC4D93"/>
-    </linearGradient>
-    <path id="arm" d="M512 900 C404 806 268 690 206 570 C176 512 166 468 180 432 C170 370 166 296 186 236
-      C198 186 244 152 292 164 C340 176 356 226 338 266 C322 296 304 332 296 372
-      C322 262 444 250 486 336 C500 366 508 392 512 410 Z"/>
-    <g id="lines" fill="none" stroke="#000" stroke-linecap="round">
-      <path d="M244 200 C262 188 286 190 300 204" stroke-width="12"/>
-      <path d="M262 452 C286 432 300 404 302 376" stroke-width="12"/>
-      <path d="M452 560 H500 M456 640 H500 M460 720 H500" stroke-width="18"/>
-    </g>
+    <path id="arm" d="M512 900 C404 820 236 706 172 566 C140 494 148 420 186 360 C214 304 244 246 270 202
+      C292 160 332 128 384 126 C436 124 474 142 484 178 C494 214 482 252 450 264 C410 274 364 264 334 270
+      C322 304 314 344 306 392 C342 330 424 306 474 326 C502 340 512 368 512 404 Z"/>
+    <linearGradient id="lite" gradientUnits="userSpaceOnUse" x1="150" x2="874"><stop offset="0" stop-color="#5DB9F0"/><stop offset=".4" stop-color="#7C9CF0"/><stop offset=".5" stop-color="#9B7BEA"/><stop offset=".6" stop-color="#C97ACB"/><stop offset="1" stop-color="#F27AB2"/></linearGradient>
+    <linearGradient id="dark" gradientUnits="userSpaceOnUse" x1="150" x2="874"><stop offset="0" stop-color="#1F6FA8"/><stop offset=".5" stop-color="#5B36B0"/><stop offset="1" stop-color="#A82A64"/></linearGradient>
     <mask id="m"><use href="#arm" fill="#fff"/><use href="#arm" fill="#fff" transform="translate(1024 0) scale(-1 1)"/></mask>
+    <mask id="md"><g transform="translate(0 26)"><use href="#arm" fill="#fff"/><use href="#arm" fill="#fff" transform="translate(1024 0) scale(-1 1)"/></g></mask>
+    <g id="det" fill="none" stroke-linecap="round">
+      <path d="M332 176 L352 236 M376 160 L396 222 M420 152 L438 210" stroke-width="22"/>
+      <path d="M424 236 L466 222" stroke-width="26"/>
+      <path d="M392 470 C426 470 456 456 476 430 C482 462 462 488 426 490 C410 490 398 482 392 470Z" fill="#fff" stroke-width="0"/>
+    </g>
   </defs>
-  <rect width="1024" height="1024" fill="url(#g)" mask="url(#m)"/>
-  <path d="M512 410 V900" stroke="#000" stroke-width="6" opacity=".5"/>
-  <use href="#lines"/><use href="#lines" transform="translate(1024 0) scale(-1 1)"/>
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#dark)" mask="url(#md)"/>
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#lite)" mask="url(#m)"/>
+  <mask id="dm"><g fill="#fff" stroke="#fff"><use href="#det"/><use href="#det" transform="translate(1024 0) scale(-1 1)"/></g></mask>
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#dark)" mask="url(#dm)"/>
+  <path d="M512 404 V926" stroke="#000" stroke-width="5" opacity=".35"/>
 </svg>
