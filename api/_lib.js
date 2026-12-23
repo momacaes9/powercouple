@@ -65,5 +65,6 @@ export function view(crew, memberId) {
     id: crew.id, name: crew.name, me: memberId, pro: !!me.pro,
     members: Object.entries(crew.members).map(([mid, m]) => ({ id: mid, name: m.name, label: m.label || "", acts: m.acts || [], syncedAt: m.syncedAt || null })),
     messages: (crew.messages || []).filter((x) => !blocked.has(x.from)).slice(-200),
+    photos: (crew.photos || []).filter((x) => !blocked.has(x.from)).map(({ id, from, at }) => ({ id, from, at })),
   };
 }

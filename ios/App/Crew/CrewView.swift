@@ -1,5 +1,6 @@
 import SwiftUI
 import CloudKit
+import PhotosUI
 import PowerCoupleCore
 
 struct CrewView: View {
@@ -10,6 +11,8 @@ struct CrewView: View {
   @State private var inviting = false
   @State private var draft = ""
   @State private var warn: String?
+  @State private var pick: PhotosPickerItem?
+  @State private var photoMsg: String?
 
   var body: some View {
     NavigationStack {
@@ -37,6 +40,33 @@ struct CrewView: View {
                     }
                   }
                   if let last = m.recent.first { Text("Last: \(last.sport.emoji) \(Stats.formatTime(last.seconds)) · \(last.start.formatted(.relative(presentation: .named)))").font(.caption) }
+                }
+              }
+              if !crew.members.isEmpty {
+                Card {
+                  Text("💞 \(crew.coupleStreak(myWorkouts: health.workouts))").font(.system(size: 34, weight: .black, design: .rounded))
+                  Text("couple streak · days you all showed up").font(.caption).foregroundStyle(app.theme.muted)
+                }
+                Card {
+                  Text("📸 Daily check-in").font(.headline)
+                  Text("A photo a day keeps the streak alive. Only your crew sees it, location data is removed, and it disappears after 7 days.").font(.caption).foregroundStyle(app.theme.muted)
+                  PhotosPicker(selection: $pick, matching: .images) { Text("Post today's photo").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 14).foregroundStyle(.white).background(app.theme.gradient, in: RoundedRectangle(cornerRadius: 16)) }
+                  if let photoMsg { Text(photoMsg).font(.caption).foregroundStyle(.orange) }
+                  LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                    ForEach(crew.photos) { p in
+                      VStack(alignment: .leading, spacing: 2) {
+                        Color.clear.aspectRatio(1, contentMode: .fit).overlay { if let i = p.image { Image(uiImage: i).resizable().scaledToFill() } else { app.theme.card2 } }.clipShape(RoundedRectangle(cornerRadius: 12))
+                        Text("\(p.fromName) · \(p.date.formatted(.relative(presentation: .named)))").font(.caption2).foregroundStyle(app.theme.muted).lineLimit(1)
+                      }
+                      .contextMenu {
+                        if p.from == crew.myID { Button(role: .destructive) { Task { await crew.deletePhoto(p) } } label: { Label("Delete", systemImage: "trash") } }
+                        else {
+                          Link(destination: crew.reportURL(p)) { Label("Report", systemImage: "exclamationmark.bubble") }
+                          Button(role: .destructive) { crew.block(p.from) } label: { Label("Block \(p.fromName)", systemImage: "hand.raised") }
+                        }
+                      }
+                    }
+                  }
                 }
               }
               if !crew.messages.isEmpty { Text("Messages").font(.headline).padding(.top, 8) }
@@ -81,7 +111,17 @@ struct CrewView: View {
         .navigationTitle(app.profile.crew == .solo ? "Solo" : "Crew")
         .toolbar { if !crew.members.isEmpty { Button { Task { share = try? await crew.createCrew(name: app.profile.name); inviting = share != nil } } label: { Image(systemName: "person.badge.plus") } } }
         .sheet(isPresented: $inviting) { if let share { CloudSharingView(share: share) } }
-        .task { await crew.publish(name: app.profile.name, label: app.profile.label, workouts: health.workouts); await crew.refresh() }
+        .task { await crew.publish(name: app.profile.name, label: app.profile.label, workouts: health.workouts); await crew.refresh(); await crew.refreshPhotos() }
+        .onChange(of: pick) { _, item in
+          guard let item else { return }
+          Task {
+            defer { pick = nil }
+            guard let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) else { photoMsg = "Couldn't read that photo."; return }
+            do { try await crew.postPhoto(img, name: app.profile.name); photoMsg = nil }
+            catch CrewService.PhotoError.limit { photoMsg = "That's 3 today — come back tomorrow 📸" }
+            catch { photoMsg = "Couldn't upload. Check iCloud and try again." }
+          }
+        }
       }
     }
   }

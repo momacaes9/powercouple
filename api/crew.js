@@ -6,6 +6,7 @@
 // POST   /api/crew  {action:"message"|"block"|"report", ...} (auth)
 // DELETE /api/crew                               (auth)            -> leave and delete your data (deletes the crew if you're the last one)
 import { id, sha, json, load, save, remove, auth, checkMessage, cleanActs, view } from "./_lib.js";
+import { prune, deleteMemberPhotos, deletePhotos, paths } from "./photo.js";
 
 const MAX = 12;
 const name = (s) => String(s ?? "").trim().replace(/\s+/g, " ").slice(0, 30);
@@ -13,6 +14,7 @@ const LABELS = ["", "Girlfriend", "Boyfriend", "Partner", "Wife", "Husband", "Fi
 
 export async function GET(req) {
   const a = await auth(req); if (!a) return json({ error: "unauthorized" }, 401);
+  if (await prune(a.crew)) await save(a.crew);
   return json(view(a.crew, a.memberId));
 }
 
@@ -62,9 +64,11 @@ export async function POST(req) {
     }
     case "remove": { // anyone can remove someone they blocked from the crew; their data goes with them
       if (!(me.blocked || []).includes(b.member)) return json({ error: "block_first" }, 400);
-      delete crew.members[b.member]; crew.messages = crew.messages.filter((m) => m.from !== b.member); await save(crew); return json(view(crew, memberId));
+      await deleteMemberPhotos(crew, b.member); delete crew.members[b.member]; crew.messages = crew.messages.filter((m) => m.from !== b.member); await save(crew); return json(view(crew, memberId));
     }
     case "report": {
+      const ph = (crew.photos || []).find((p) => p.id === b.photo);
+      if (ph) { crew.reports = [...(crew.reports || []), { photo: ph, path: paths.pathOf(crew.id, ph), by: memberId, at: new Date().toISOString() }].slice(-100); await save(crew); return json({ ok: true }); }
       const msg = crew.messages.find((m) => m.id === b.message); if (!msg) return json({ error: "message" }, 404);
       crew.reports = [...(crew.reports || []), { message: msg, by: memberId, at: new Date().toISOString() }].slice(-100);
       await save(crew); return json({ ok: true });
@@ -75,8 +79,9 @@ export async function POST(req) {
 
 export async function DELETE(req) {
   const a = await auth(req); if (!a) return json({ error: "unauthorized" }, 401);
+  await deleteMemberPhotos(a.crew, a.memberId);
   delete a.crew.members[a.memberId];
   a.crew.messages = (a.crew.messages || []).filter((m) => m.from !== a.memberId);
-  if (!Object.keys(a.crew.members).length) await remove(a.crew.id); else await save(a.crew);
+  if (!Object.keys(a.crew.members).length) { await deletePhotos((a.crew.photos || []).map((p) => paths.pathOf(a.crew.id, p))); await remove(a.crew.id); } else await save(a.crew);
   return json({ ok: true });
 }

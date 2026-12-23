@@ -14,6 +14,24 @@ async function api(method, body) {
 const day = (d) => d.slice(0, 10), dt = (d) => new Date(d), today = () => new Date().toISOString().slice(0, 10);
 const valid = (a) => a.s === "run" && a.km >= 1 && a.mt / a.km >= 300 && a.mt / a.km <= 420;
 function streak(acts) { const days = new Set(acts.map((a) => day(a.d))); let d = new Date(); const k = (x) => x.toISOString().slice(0, 10); if (!days.has(k(d))) d.setDate(d.getDate() - 1); let n = 0; while (days.has(k(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
+// days in a row where EVERY person in the crew showed up (a workout or a photo)
+function coupleStreak(crew) {
+  const by = crew.members.map((m) => new Set([...m.acts.map((a) => day(a.d)), ...(crew.photos || []).filter((p) => p.from === m.id).map((p) => p.at.slice(0, 10))]));
+  const all = (k) => by.every((s) => s.has(k)); let d = new Date(); const k = (x) => x.toISOString().slice(0, 10);
+  if (!all(k(d))) d.setDate(d.getDate() - 1); let n = 0; while (all(k(d))) { n++; d.setDate(d.getDate() - 1); } return n;
+}
+// re-encode in the browser: max 1280 px, JPEG. This drops EXIF metadata, including GPS location.
+async function toSafeJpeg(file) {
+  const img = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const s = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return new Promise((r) => c.toBlob(r, "image/jpeg", 0.8));
+}
+const photoCache = new Map();
+async function photoURL(pid) {
+  if (!photoCache.has(pid)) photoCache.set(pid, fetch(`/api/photo?id=${pid}`, { headers: { authorization: `Bearer ${st.token}` } }).then((r) => (r.ok ? r.blob() : null)).then((b) => (b ? URL.createObjectURL(b) : null)));
+  return photoCache.get(pid);
+}
 function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; }
 const inWeek = (acts) => acts.filter((a) => dt(a.d) >= weekStart());
 const sumKm = (acts) => acts.filter((a) => ["run", "ride", "swim", "walk"].includes(a.s)).reduce((t, a) => t + a.km, 0);
@@ -90,6 +108,10 @@ function couple_() {
   return `<h1>${others().length ? "Your crew" : "Invite your person 💞"}</h1>
     ${others().length ? "" : `<p class="m">They'll get a private link. They see your streak, weekly distance and last workouts — never routes, heart rate or places.</p>`}
     <button class="go" id="invite">${others().length ? "Invite someone else" : "Create invite link"}</button><p class="s ok" id="inv"></p>
+    ${others().length ? `<div class="card" style="text-align:center"><div class="big">💞 ${coupleStreak(st.crew)}</div><span class="s m">couple streak · days you all showed up</span></div>` : ""}
+    <div class="card"><b>📸 Daily check-in</b><p class="s m">A photo a day keeps the streak alive. Only your crew sees it, location data is removed, and it disappears after 7 days.</p>
+      <label class="btn go" style="margin:0" for="ph">Post today's photo</label><input id="ph" type="file" accept="image/*" capture="user" hidden><div class="err" id="pherr"></div>
+      <div class="pics">${(st.crew.photos || []).slice().reverse().map((p) => { const m = ms.find((x) => x.id === p.from); return `<figure><img data-pid="${p.id}" alt="Check-in from ${esc(m?.name)}"><figcaption>${esc(m?.name)} · ${ago(p.at)} ${p.from === me ? `<button class="x" data-delph="${p.id}" aria-label="Delete photo">🗑</button>` : `<button class="x" data-repph="${p.id}" aria-label="Report photo">⚑</button>`}</figcaption></figure>`; }).join("")}</div></div>
     ${people}<h2>Messages</h2>${msgs || `<p class="m s">Say hi 👋</p>`}
     <div class="chips">${["🔒 lock in", "💪 go!", "🏃 run today?", "❤️ proud of you"].map((q) => `<button data-q="${q}">${q}</button>`).join("")}</div>
     <div class="row"><input id="draft" maxlength="500" placeholder="Message" aria-label="Message"><button id="send" style="flex:0">Send</button></div><div class="err" id="merr"></div>`;
@@ -164,6 +186,18 @@ function wire() {
     if (c === "1") { await api("POST", { action: "report", message: m.id }); alert("Thanks. We review reports within 24 hours."); }
     if (c === "2" || c === "3") { st.crew = await api("POST", { action: "block", member: m.from }); if (c === "3") st.crew = await api("POST", { action: "remove", member: m.from }); render(); }
   }));
+  document.querySelectorAll("img[data-pid]").forEach(async (im) => { const u = await photoURL(im.dataset.pid); if (u) im.src = u; else im.closest("figure").remove(); });
+  $("#ph")?.addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return; $("#pherr").textContent = "Uploading…";
+    try { const jpg = await toSafeJpeg(f);
+      const r = await fetch("/api/photo", { method: "POST", headers: { authorization: `Bearer ${st.token}`, "content-type": "image/jpeg" }, body: jpg });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return ($("#pherr").textContent = { limit: "That's 3 today — come back tomorrow 📸", too_big: "That photo is too big.", jpeg_only: "Use a photo (JPEG/PNG/HEIC)." }[j.error] || "Couldn't upload. Try again.");
+      st.crew = await api("GET"); render();
+    } catch { $("#pherr").textContent = "Couldn't read that photo."; }
+  });
+  document.querySelectorAll("[data-delph]").forEach((b) => (b.onclick = async () => { if (!confirm("Delete this photo?")) return; await fetch(`/api/photo?id=${b.dataset.delph}`, { method: "DELETE", headers: { authorization: `Bearer ${st.token}` } }); st.crew = await api("GET"); render(); }));
+  document.querySelectorAll("[data-repph]").forEach((b) => (b.onclick = async () => { if (!confirm("Report this photo? We review reports within 24 hours.")) return; await api("POST", { action: "report", photo: b.dataset.repph }); alert("Thanks for reporting."); }));
   $("#sync")?.addEventListener("click", async () => { $("#serr").textContent = ""; const n = await doSync($("#paste").value).catch(() => -1);
     if (n > 0) $("#sok").textContent = `${n} workouts synced ✓`; else $("#serr").textContent = n < 0 ? "Couldn't save. Try again." : "No workouts found. Copy the rows of the training table."; });
   $("#nm")?.addEventListener("change", async (e) => { st.crew = await api("PUT", { name: e.target.value }); });
